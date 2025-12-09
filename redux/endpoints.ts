@@ -1,0 +1,5 @@
+export const LOGIN='/auth/login'
+export const REGISTER='/auth/register'
+export const LOGOUT='/auth/logout'
+export const REFRESH='/auth/refresh'
+export const USER_DATA='/user'

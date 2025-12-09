@@ -11,90 +11,177 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import GoogleLogo from "../../assets/images/google-logo.svg";
+import { MotiView } from "moti";
+import { GoogleIcon } from "@/assets/images";
+import { useDispatch } from "react-redux";
+import type { AppDispatch } from "@/redux/store";
+import { loginUser } from "@/redux/actions/loginUser";
+import { Toast } from "toastify-react-native";
 
 export default function LoginScreen() {
   const [passwordVisible, setPasswordVisible] = useState(false);
-
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const dispatch = useDispatch<AppDispatch>();
   return (
     <SafeAreaView style={styles.container} edges={["bottom", "top"]}>
-      <View style={styles.logoWrapper}>
-        <Image
-          source={require("../../assets/images/logo.png")}
-          style={{ width: 180, height: 180, resizeMode: "contain" }}
-        />
-      </View>
-      <Text style={styles.title}>Welcome Back</Text>
-      <Text style={styles.subtitle}>Sign in to continue</Text>
-      <View style={styles.inputContainer}>
-        <Ionicons name="mail-outline" size={20} color="#7C8A9A" />
-        <TextInput
-          placeholder="Email"
-          placeholderTextColor="#7C8A9A"
-          style={styles.input}
-        />
-      </View>
-      <View style={styles.inputContainer}>
-        <Ionicons name="lock-closed-outline" size={20} color="#7C8A9A" />
-        <TextInput
-          secureTextEntry={!passwordVisible}
-          placeholder="Password"
-          placeholderTextColor="#7C8A9A"
-          style={styles.input}
-        />
-        <TouchableOpacity onPress={() => setPasswordVisible(!passwordVisible)}>
-          <Ionicons
-            name={passwordVisible ? "eye" : "eye-off-outline"}
-            size={20}
-            color="#7C8A9A"
+      <MotiView
+        from={{ opacity: 0, translateY: 20 }}
+        animate={{ opacity: 1, translateY: 0 }}
+        transition={{ type: "timing", duration: 700 }}
+      >
+        <View style={styles.logoWrapper}>
+          <Image
+            source={require("../../assets/images/logo.png")}
+            style={{ width: 180, height: 180, resizeMode: "contain" }}
           />
-        </TouchableOpacity>
-      </View>
-
-      {/* Forgot Password */}
-      <TouchableOpacity style={styles.forgotWrapper}>
-        <Text style={styles.forgotText}>Forgot password?</Text>
-      </TouchableOpacity>
-
-      {/* Login Button */}
-      <TouchableOpacity
-        style={{ width: "100%" }}
-        onPress={() => router.push("/home")}
-      >
-        <LinearGradient
-          colors={["#00E5FF", "#00B8D9"]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.loginButton}
+        </View>
+        <Text style={styles.title}>Welcome Back</Text>
+        <Text style={styles.subtitle}>Sign in to continue</Text>
+        <MotiView
+          from={{ opacity: 0, translateY: 15 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          transition={{ delay: 200 }}
         >
-          <Text style={styles.loginText}>Log In</Text>
-        </LinearGradient>
-      </TouchableOpacity>
+          <View style={styles.inputContainer}>
+            <Ionicons name='mail-outline' size={20} color='#7C8A9A' />
+            <TextInput
+              placeholder='Phone'
+              placeholderTextColor='#7C8A9A'
+              style={styles.input}
+              value={phone}
+              onChangeText={setPhone}
+            />
+          </View>
+        </MotiView>
+        <MotiView
+          from={{ opacity: 0, translateY: 15 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          transition={{ delay: 200 }}
+        >
+          <View style={styles.inputContainer}>
+            <Ionicons name='lock-closed-outline' size={20} color='#7C8A9A' />
+            <TextInput
+              secureTextEntry={!passwordVisible}
+              placeholder='Password'
+              placeholderTextColor='#7C8A9A'
+              style={styles.input}
+              value={password}
+              onChangeText={setPassword}
+            />
+            <TouchableOpacity
+              onPress={() => setPasswordVisible(!passwordVisible)}
+            >
+              <Ionicons
+                name={passwordVisible ? "eye" : "eye-off-outline"}
+                size={20}
+                color='#7C8A9A'
+              />
+            </TouchableOpacity>
+          </View>
+        </MotiView>
 
-      {/* Divider */}
-      <View style={styles.dividerWrapper}>
-        <View style={styles.divider} />
-        <Text style={styles.orText}>OR</Text>
-        <View style={styles.divider} />
-      </View>
-
-      {/* Google Login */}
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() => {}}
-        activeOpacity={0.8}
-      >
-        <GoogleLogo width={22} height={22} />
-        <Text style={styles.text}>Continue with Google</Text>
-      </TouchableOpacity>
-
-      {/* Footer */}
-      <View style={styles.footer}>
-        <Text style={styles.footerText}>{"Don't have an account? "}</Text>
-        <TouchableOpacity onPress={() => router.push("/register")}>
-          <Text style={styles.signUpText}>Sign Up</Text>
+        {/* Forgot Password */}
+        <TouchableOpacity style={styles.forgotWrapper}>
+          <Text style={styles.forgotText}>Forgot password?</Text>
         </TouchableOpacity>
-      </View>
+        {/* Google Login */}
+        <MotiView
+          from={{ opacity: 0, translateY: 10 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          transition={{ delay: 400 }}
+        >
+          <TouchableOpacity
+            style={{ width: "100%" }}
+            onPress={async () => {
+              if (isLoading) return; // Prevent double press
+              setIsLoading(true);
+              try {
+                const res = await dispatch(loginUser({ phone, password }));
+                if (loginUser.fulfilled.match(res)) {
+                  router.push("/(protected)/(tabs)/(home)");
+                }
+                if (loginUser.rejected.match(res)) {
+                  Toast.error("Login Failed")
+                }
+              } catch (err) {
+                console.log("Login Failed:", err);
+              } finally {
+                setIsLoading(false);
+              }
+            }}
+          >
+            <LinearGradient
+              colors={["#00E5FF", "#00B8D9"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.loginButton}
+            >
+              {isLoading ? (
+                <MotiView
+                  style={{ flexDirection: "row", gap: 6 }}
+                  from={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ type: "timing", duration: 300 }}
+                >
+                  {[0, 1, 2].map((i) => (
+                    <MotiView
+                      key={i}
+                      from={{ scale: 0.5, opacity: 0.4 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{
+                        type: "timing",
+                        duration: 500,
+                        loop: true,
+                        delay: i * 150,
+                      }}
+                      style={{
+                        width: 10,
+                        height: 10,
+                        borderRadius: 5,
+                        backgroundColor: "#fff",
+                      }}
+                    />
+                  ))}
+                </MotiView>
+              ) : (
+                <Text style={styles.loginText}>Log In</Text>
+              )}
+            </LinearGradient>
+          </TouchableOpacity>
+        </MotiView>
+
+        {/* Divider */}
+        <View style={styles.dividerWrapper}>
+          <View style={styles.divider} />
+          <Text style={styles.orText}>OR</Text>
+          <View style={styles.divider} />
+        </View>
+
+        <MotiView
+          from={{ opacity: 0, translateY: 10 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          transition={{ delay: 450 }}
+        >
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() => {}}
+            activeOpacity={0.8}
+          >
+            <GoogleIcon width={22} height={22} />
+            <Text style={styles.text}>Continue with Google</Text>
+          </TouchableOpacity>
+        </MotiView>
+
+        {/* Footer */}
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>{"Don't have an account? "}</Text>
+          <TouchableOpacity onPress={() => router.push("/register")}>
+            <Text style={styles.signUpText}>Sign Up</Text>
+          </TouchableOpacity>
+        </View>
+      </MotiView>
     </SafeAreaView>
   );
 }

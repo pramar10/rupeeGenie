@@ -1,14 +1,17 @@
-import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import React, { useState } from "react";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { MotiView, MotiText, AnimatePresence } from "moti";
 import { Easing } from "react-native-reanimated";
-import { FontAwesome, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import DonutChart from "@/components/DonutChart";
 import { SafeAreaView } from "react-native-safe-area-context";
+import ModalWrapper from "../../modals/ModalWrapper";
+import AddTransaction from "../../modals/AddTransaction";
 
 export default function HomeScreen() {
+  const [showAdd, setShowAdd] = useState(false);
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       {/* HEADER CARD */}
       <MotiView
         from={{ opacity: 0, translateY: -20 }}
@@ -48,7 +51,7 @@ export default function HomeScreen() {
         transition={{ delay: 500, duration: 600 }}
         style={styles.infoCard}
       >
-        <Ionicons name="wallet-outline" size={22} color="#6E6EF7" />
+        <Ionicons name='wallet-outline' size={22} color='#00E5FF' />
         <Text style={styles.infoText}>
           You spent 12% more on food this week
         </Text>
@@ -73,14 +76,13 @@ export default function HomeScreen() {
               }}
               style={styles.categoryCard}
             >
-              <Ionicons name={item.icon} size={26} color="#6E6EF7" />
+              <Ionicons name={item.icon} size={26} color='#00E5FF' />
               <Text style={styles.catLabel}>{item.label}</Text>
               <Text style={styles.catValue}>{item.value}</Text>
             </MotiView>
           ))}
         </View>
       </AnimatePresence>
-
       {/* TRANSACTIONS */}
       <MotiView
         from={{ opacity: 0, translateY: 40 }}
@@ -89,7 +91,6 @@ export default function HomeScreen() {
         style={styles.transactionCard}
       >
         <Text style={styles.sectionTitle}>Recent Transactions</Text>
-
         {[
           { name: "Pizza Hut", category: "Food", amount: "₹540" },
           { name: "Amazon", category: "Shopping", amount: "₹1,299" },
@@ -114,6 +115,19 @@ export default function HomeScreen() {
           </MotiView>
         ))}
       </MotiView>
+      <TouchableOpacity style={styles.fab} onPress={() => {
+        // router.push('/screens/home/BudgetScreen')
+        setShowAdd(true)
+        }}>
+        <Ionicons name='add' size={32} color='#0A0F14' />
+      </TouchableOpacity>
+      {showAdd && (
+        <ModalWrapper openModal={showAdd} closeHandler={()=>setShowAdd(false )} >
+          <AddTransaction
+           saveHandler={()=>setShowAdd(false)}
+          />
+        </ModalWrapper>
+      )}
     </SafeAreaView>
   );
 }
@@ -122,12 +136,14 @@ const styles = StyleSheet.create({
   container: { flex: 1, padding: 20, backgroundColor: "#0A0F14" },
 
   headerCard: {
-    backgroundColor: "#6E6EF7",
+    backgroundColor: "#0F1E25",
     padding: 20,
     borderRadius: 20,
+    borderColor: "rgba(0,229,255,0.2)",
+    borderWidth: 1,
   },
-  title: { color: "#fff", fontSize: 22, fontWeight: "700" },
-  subtext: { color: "#E8E8FF", marginTop: 10 },
+  title: { color: "#00E5FF", fontSize: 22, fontWeight: "700" },
+  subtext: { color: "#A3B5C1", marginTop: 10 },
   amount: {
     color: "#fff",
     fontSize: 36,
@@ -138,39 +154,59 @@ const styles = StyleSheet.create({
   infoCard: {
     marginTop: 20,
     padding: 15,
-    backgroundColor: "#ffffff",
+    backgroundColor: "#0F1E25",
     borderRadius: 16,
     flexDirection: "row",
     gap: 10,
     alignItems: "center",
   },
-  infoText: { color: "#444", fontSize: 15 },
+  infoText: { color: "#A3B5C1", fontSize: 15 },
 
   row: { flexDirection: "row", justifyContent: "space-between", marginTop: 20 },
 
   categoryCard: {
-    backgroundColor: "#fff",
+    backgroundColor: "#0F1E25",
     width: "30%",
     padding: 15,
     borderRadius: 16,
     alignItems: "center",
   },
-  catLabel: { marginTop: 8, fontSize: 14 },
-  catValue: { marginTop: 4, fontSize: 16, fontWeight: "bold" },
+  catLabel: { marginTop: 8, fontSize: 14, color: "#A3B5C1" },
+  catValue: {
+    marginTop: 4,
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#00E5FF",
+  },
 
   transactionCard: {
     marginTop: 25,
-    backgroundColor: "#fff",
+    backgroundColor: "#0F1E25",
     borderRadius: 16,
     padding: 20,
   },
-  sectionTitle: { fontSize: 18, fontWeight: "700" },
+  sectionTitle: { fontSize: 18, fontWeight: "700", color: "#00E5FF" },
   transactionRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     marginTop: 15,
   },
-  txnTitle: { fontSize: 15, fontWeight: "600" },
-  txnCategory: { color: "#888", marginTop: 2 },
-  txnAmount: { fontSize: 16, fontWeight: "600" },
+  txnTitle: { fontSize: 15, fontWeight: "600", color: "#FFF" },
+  txnCategory: { color: "#7C8A9A", marginTop: 2 },
+  txnAmount: { fontSize: 16, fontWeight: "600", color: "#00E5FF" },
+
+  fab: {
+    position: "absolute",
+    bottom: 30,
+    right: 30,
+    backgroundColor: "#00E5FF",
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#00E5FF",
+    shadowOpacity: 0.6,
+    shadowRadius: 12,
+  },
 });

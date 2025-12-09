@@ -1,38 +1,36 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { router } from "expo-router";
-import React, { useEffect, useState } from "react";
-import { View, ActivityIndicator } from "react-native";
+import { ACCESS_TOKEN_KEY, ONBOARDING_KEY } from '@/utils/secureStorage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router } from 'expo-router';
+import React, { useEffect } from 'react';
+import { View, ActivityIndicator } from 'react-native';
 
 export default function RootScreen() {
-  const [checking, setChecking] = useState(true);
-
   useEffect(() => {
-    const checkOnboarding = async () => {
+    const bootstrap = async () => {
       try {
-        const seen = await AsyncStorage.getItem("seenOnboarding");
+        const seen = await AsyncStorage.getItem(ONBOARDING_KEY);
         if (!seen) {
-          router.replace("/onboarding");
+          router.replace('/(auth)/onboarding');
+          return;
+        }
+        const token = await AsyncStorage.getItem(ACCESS_TOKEN_KEY);
+        if (token) {
+          router.replace('/(protected)/(tabs)/(home)');
         } else {
-          router.replace("/login");
+          router.replace('/(auth)/login');
         }
       } catch (err) {
-        console.log("Error checking onboarding:", err);
-        router.replace("/onboarding");
-      } finally {
-        setChecking(false);
+        console.log('Error checking onboarding/auth:', err);
+        router.replace('/(auth)/onboarding');
       }
     };
 
-    checkOnboarding();
+    bootstrap();
   }, []);
 
-  if (checking) {
-    return (
-      <View className="flex-1 justify-center items-center">
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
-
-  return <View style={{ flex: 1 }} />;
+  return (
+    <View className="flex-1 justify-center items-center">
+      <ActivityIndicator size="large" />
+    </View>
+  );
 }
